@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>IPMAT 60 Day Smart Tracker</title>
+<title>IPMAT Smart Tracker</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
@@ -71,8 +71,8 @@ opacity:0.6;
 <body>
 
 <header>
-<h1>🔥 IPMAT 60 Day Smart Tracker</h1>
-<p>2 Days QA + 1 Day VA Cycle</p>
+<h1>🔥 IPMAT 63 Day Smart Tracker</h1>
+<p>2 QA : 1 VA Cycle | Daily Vocab Included</p>
 </header>
 
 <div class="progress" id="progressText">Consistency: 0%</div>
@@ -83,24 +83,26 @@ opacity:0.6;
 <canvas id="progressChart"></canvas>
 </div>
 
-<footer>Discipline Wins.</footer>
+<footer>Discipline > Motivation</footer>
 
 <script>
 
-// QA TOPICS (40)
+// QA TOPICS (43)
 const qaTopics = [
 "Modulus","Polynomials","Functions","Linear Equation & Identities",
 "Progressions & Series","Indices","Inequalities","Minima & Maxima",
-"Percentages","Profit & Loss","Mean Median Mode","Simple & Compound Interest",
-"Ratio Proportion Variation","Time Speed Distance","Time & Work",
-"Mixtures & Alligation","Logarithms","Matrices & Determinants",
-"Set Theory","Permutations & Combinations","Trigonometric Ratios",
+"Percentages","Profit & Loss","Mean Median Mode",
+"Simple & Compound Interest","Ratio Proportion Variation",
+"Time Speed Distance","Time & Work","Mixtures & Alligation",
+"Logarithms","Matrices & Determinants","Set Theory",
+"Permutations & Combinations","Trigonometric Ratios",
 "Probability","Binomial Theorem","Triangles","Circles",
 "Trigonometry","Straight Lines","Quadrilaterals",
 "Solids (3D Objects)","Conic Sections","Polygons",
 "Divisibility Rules","Remainder Theorems","Factorials",
 "Integral Solutions","Unit Digit","HCF & LCM",
-"Factorisation","Other Remainders","Miscellaneous"
+"Factorisation","Other Remainders","Miscellaneous",
+"Averages","Quadratic Equations","Coordinate Geometry"
 ];
 
 // VA TOPICS (20)
@@ -120,6 +122,8 @@ const vaTopics = [
 "Word & Phrase Revision Day 2"
 ];
 
+const totalDays = 63;
+
 const container = document.getElementById("planContainer");
 const progressText = document.getElementById("progressText");
 
@@ -128,7 +132,7 @@ let completedDays = JSON.parse(localStorage.getItem("completedDays")) || [];
 let qaIndex = 0;
 let vaIndex = 0;
 
-for(let day=60; day>=1; day--){
+for(let day=totalDays; day>=1; day--){
 
 let card = document.createElement("div");
 card.className = "day-card";
@@ -175,7 +179,7 @@ updateProgress();
 }
 
 function updateProgress(){
-let percent = Math.round((completedDays.length / 60) * 100);
+let percent = Math.round((completedDays.length / totalDays) * 100);
 progressText.innerText = "Consistency: " + percent + "%";
 updateChart();
 }
@@ -184,7 +188,7 @@ let chart;
 
 function updateChart(){
 let data = [];
-for(let i=60;i>=1;i--){
+for(let i=totalDays;i>=1;i--){
 data.push(completedDays.includes(i) ? 1 : 0);
 }
 
@@ -193,7 +197,7 @@ if(chart) chart.destroy();
 chart = new Chart(document.getElementById("progressChart"),{
 type:"bar",
 data:{
-labels:Array.from({length:60}, (_,i)=>60-i),
+labels:Array.from({length:totalDays}, (_,i)=>totalDays-i),
 datasets:[{
 label:"Completed Days",
 data:data,
