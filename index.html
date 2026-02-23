@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>IPMAT 60 Day Smart Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{
+margin:0;
+font-family:Arial, sans-serif;
+background:#0f172a;
+color:white;
+}
+header{
+text-align:center;
+padding:25px;
+background:#111827;
+}
+header h1{
+margin:0;
+color:#22d3ee;
+}
+.progress{
+text-align:center;
+margin:15px;
+font-size:18px;
+}
+.container{
+padding:20px 6%;
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+gap:15px;
+}
+.day-card{
+background:#7f1d1d;
+padding:15px;
+border-radius:8px;
+cursor:pointer;
+transition:0.3s;
+}
+.day-card.completed{
+background:#065f46;
+}
+.day-card h3{
+margin:0 0 8px 0;
+color:#22d3ee;
+}
+.task{
+font-size:14px;
+margin:4px 0;
+}
+.chart-section{
+padding:40px 8%;
+}
+canvas{
+background:#1e293b;
+padding:15px;
+border-radius:8px;
+}
+footer{
+text-align:center;
+padding:15px;
+background:#111827;
+font-size:14px;
+opacity:0.6;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🔥 IPMAT 60 Day Smart Tracker</h1>
+<p>2 Days QA + 1 Day VA Cycle</p>
+</header>
+
+<div class="progress" id="progressText">Consistency: 0%</div>
+<div class="container" id="planContainer"></div>
+
+<div class="chart-section">
+<h2 style="text-align:center;">Consistency Graph</h2>
+<canvas id="progressChart"></canvas>
+</div>
+
+<footer>Discipline Wins.</footer>
+
+<script>
+
+// QA TOPICS (40)
+const qaTopics = [
+"Modulus","Polynomials","Functions","Linear Equation & Identities",
+"Progressions & Series","Indices","Inequalities","Minima & Maxima",
+"Percentages","Profit & Loss","Mean Median Mode","Simple & Compound Interest",
+"Ratio Proportion Variation","Time Speed Distance","Time & Work",
+"Mixtures & Alligation","Logarithms","Matrices & Determinants",
+"Set Theory","Permutations & Combinations","Trigonometric Ratios",
+"Probability","Binomial Theorem","Triangles","Circles",
+"Trigonometry","Straight Lines","Quadrilaterals",
+"Solids (3D Objects)","Conic Sections","Polygons",
+"Divisibility Rules","Remainder Theorems","Factorials",
+"Integral Solutions","Unit Digit","HCF & LCM",
+"Factorisation","Other Remainders","Miscellaneous"
+];
+
+// VA TOPICS (20)
+const vaTopics = [
+"RC Concept Revision","Easy RC Practice","Lengthy RC Practice",
+"Conversational Analysis","Sentence Completion Concept",
+"Sentence Completion Practice","Tenses",
+"Voice & Direct/Indirect Speech",
+"Modals & Question Tags & Clauses",
+"Verbs (Finite & Non-Finite)",
+"Articles Nouns Pronouns","Adjectives & Adverbs",
+"Prepositions & Phrases",
+"Sentence Correction & Improvement",
+"Para Jumbles Concept","Para Jumbles Practice",
+"Para Completion Concept","Para Completion Practice",
+"Word & Phrase Revision Day 1",
+"Word & Phrase Revision Day 2"
+];
+
+const container = document.getElementById("planContainer");
+const progressText = document.getElementById("progressText");
+
+let completedDays = JSON.parse(localStorage.getItem("completedDays")) || [];
+
+let qaIndex = 0;
+let vaIndex = 0;
+
+for(let day=60; day>=1; day--){
+
+let card = document.createElement("div");
+card.className = "day-card";
+
+if(completedDays.includes(day)){
+card.classList.add("completed");
+}
+
+let content = `<h3>Day ${day}</h3>`;
+
+if(day % 3 === 0){
+content += `<div class="task">VA – ${vaTopics[vaIndex % vaTopics.length]}</div>`;
+vaIndex++;
+}else{
+content += `<div class="task">QA – ${qaTopics[qaIndex % qaTopics.length]}</div>`;
+qaIndex++;
+}
+
+content += `
+<div class="task">Daily Test</div>
+<div class="task">Concept Revision</div>
+<div class="task">Daily Vocabulary Practice</div>
+`;
+
+card.innerHTML = content;
+
+card.onclick = function(){
+toggleCompletion(day, card);
+};
+
+container.appendChild(card);
+}
+
+function toggleCompletion(day, card){
+if(completedDays.includes(day)){
+completedDays = completedDays.filter(d => d !== day);
+card.classList.remove("completed");
+}else{
+completedDays.push(day);
+card.classList.add("completed");
+}
+localStorage.setItem("completedDays", JSON.stringify(completedDays));
+updateProgress();
+}
+
+function updateProgress(){
+let percent = Math.round((completedDays.length / 60) * 100);
+progressText.innerText = "Consistency: " + percent + "%";
+updateChart();
+}
+
+let chart;
+
+function updateChart(){
+let data = [];
+for(let i=60;i>=1;i--){
+data.push(completedDays.includes(i) ? 1 : 0);
+}
+
+if(chart) chart.destroy();
+
+chart = new Chart(document.getElementById("progressChart"),{
+type:"bar",
+data:{
+labels:Array.from({length:60}, (_,i)=>60-i),
+datasets:[{
+label:"Completed Days",
+data:data,
+backgroundColor:"#22d3ee"
+}]
+},
+options:{
+scales:{
+x:{ticks:{color:"white"}},
+y:{ticks:{color:"white", stepSize:1}}
+},
+plugins:{
+legend:{labels:{color:"white"}}
+}
+}
+});
+}
+
+updateProgress();
+
+</script>
+
+</body>
+</html>
